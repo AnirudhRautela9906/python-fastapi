@@ -30,3 +30,33 @@ def get_task_by_id(task_id: int, db: Session):
     if not task:
         raise HTTPException(404, detail="Task Id not found")
     return {"status": "Task fetched Successfully", "data": task}
+
+
+def update_task_by_id(body: TaskSchema, task_id: int, db: Session):
+    task = db.query(TaskModel).get(task_id)
+    if not task:
+        raise HTTPException(404, detail="Task Id not found")
+
+    # task.title = body.title
+    # task.description = body.description
+    # task.is_completed = body.is_completed
+
+    body = body.model_dump()
+    for key, value in body.items():
+        setattr(task, key, value)
+
+    db.add(task)
+    db.commit()
+    db.refresh(task)
+    return {"status": "Task Updated Successfully", "data": task}
+
+
+def delete_task_by_id(task_id: int, db: Session):
+    task = db.query(TaskModel).get(task_id)
+    if not task:
+        raise HTTPException(404, detail="Task Id not found")
+    
+    db.delete(task)
+    db.commit()
+    
+    return {"status": "Task deleted Successfully"}
