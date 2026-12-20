@@ -17,19 +17,22 @@ def create_task(body: TaskSchema, db: Session):
     db.commit()
     db.refresh(new_task)
 
-    return {"status": "Task Created Successfully!!!", "data": new_task}
+    # return {"status": "Task Created Successfully!!!", "data": new_task}
+    return new_task
 
 
 def get_tasks(db: Session):
     tasks = db.query(TaskModel).all()
-    return {"status": "All Tasks", "data": tasks}
+    # return {"status": "All Tasks", "data": tasks}
+    return tasks
 
 
 def get_task_by_id(task_id: int, db: Session):
     task = db.query(TaskModel).get(task_id)
     if not task:
         raise HTTPException(404, detail="Task Id not found")
-    return {"status": "Task fetched Successfully", "data": task}
+    # return {"status": "Task fetched Successfully", "data": task}
+    return task
 
 
 def update_task_by_id(body: TaskSchema, task_id: int, db: Session):
@@ -48,7 +51,8 @@ def update_task_by_id(body: TaskSchema, task_id: int, db: Session):
     db.add(task)
     db.commit()
     db.refresh(task)
-    return {"status": "Task Updated Successfully", "data": task}
+    # return {"status": "Task Updated Successfully", "data": task}
+    return task
 
 
 def delete_task_by_id(task_id: int, db: Session):
