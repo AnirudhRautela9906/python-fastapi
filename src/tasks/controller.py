@@ -1,3 +1,4 @@
+from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from src.tasks.dtos import TaskSchema
@@ -22,3 +23,10 @@ def create_task(body: TaskSchema, db: Session):
 def get_tasks(db: Session):
     tasks = db.query(TaskModel).all()
     return {"status": "All Tasks", "data": tasks}
+
+
+def get_task_by_id(task_id: int, db: Session):
+    task = db.query(TaskModel).get(task_id)
+    if not task:
+        raise HTTPException(404, detail="Task Id not found")
+    return {"status": "Task fetched Successfully", "data": task}
