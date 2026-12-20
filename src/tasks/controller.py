@@ -55,8 +55,8 @@ def delete_task_by_id(task_id: int, db: Session):
     task = db.query(TaskModel).get(task_id)
     if not task:
         raise HTTPException(404, detail="Task Id not found")
-    
+
     db.delete(task)
     db.commit()
-    
-    return {"status": "Task deleted Successfully"}
+
+    # return {"status": "Task deleted Successfully"}
