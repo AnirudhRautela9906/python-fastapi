@@ -42,6 +42,7 @@ dependencies = [
     "protobuf==7.37.0",
     "psycopg==3.3.10",
     "psycopg-binary==3.3.10",
+    "pwdlib[argon2]>=0.4.2",
     "pydantic==2.14.4",
     "pydantic-core==2.50.5",
     "pydantic-extra-types==2.11.1",
