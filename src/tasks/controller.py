@@ -23,8 +23,8 @@ def create_task(body: TaskSchema, db: Session, user: UserModel):
     return new_task
 
 
-def get_tasks(db: Session):
-    tasks = db.query(TaskModel).all()
+def get_tasks(db: Session, user: UserModel):
+    tasks = db.query(TaskModel).filter(TaskModel.user_id == user.id).all()
     # return {"status": "All Tasks", "data": tasks}
     return tasks
 
@@ -37,11 +37,13 @@ def get_task_by_id(task_id: int, db: Session):
     return task
 
 
-def update_task_by_id(body: TaskSchema, task_id: int, db: Session):
-    task = db.query(TaskModel).get(task_id)
+def update_task_by_id(body: TaskSchema, task_id: int, db: Session, user: UserModel):
+    task:TaskModel = db.query(TaskModel).get(task_id)
     if not task:
         raise HTTPException(404, detail="Task Id not found")
 
+    if task.user_id != user.id:
+        raise HTTPException(401, detail="You are not authorized")
     # task.title = body.title
     # task.description = body.description
     # task.is_completed = body.is_completed

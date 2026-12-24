@@ -30,7 +30,7 @@ def create_tasks(
     status_code=status.HTTP_200_OK,
 )
 def get_all_tasks(db: Session = DB_DEPENDENCY, user: UserModel = USER_DEPENDENCY):
-    return controller.get_tasks(db)
+    return controller.get_tasks(db, user)
 
 
 @task_routes.get(
@@ -57,7 +57,7 @@ def update_task_by_id(
     db: Session = DB_DEPENDENCY,
     user: UserModel = USER_DEPENDENCY,
 ):
-    return controller.update_task_by_id(body, task_id, db)
+    return controller.update_task_by_id(body, task_id, db, user)
 
 
 @task_routes.delete(

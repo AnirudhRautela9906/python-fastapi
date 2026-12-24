@@ -6,8 +6,10 @@ class TaskSchema(BaseModel):
     description: str
     is_completed: bool = False
 
+
 class TaskResponseSchema(BaseModel):
+    id: int
     title: str
     description: str
     is_completed: bool
-    user_id:int | None = None
+    user_id: int | None = None
