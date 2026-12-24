@@ -3,7 +3,9 @@ from sqlalchemy.orm import Session
 
 from src.tasks import controller
 from src.tasks.dtos import TaskResponseSchema, TaskSchema
+from src.user.model import UserModel
 from src.utils.db import get_db
+from src.utils.helpers import is_authenticated
 
 task_routes = APIRouter(prefix="/tasks")
 
@@ -11,7 +13,11 @@ task_routes = APIRouter(prefix="/tasks")
 @task_routes.post(
     "/create", response_model=TaskResponseSchema, status_code=status.HTTP_201_CREATED
 )
-def create_tasks(body: TaskSchema, db: Session = Depends(get_db)):
+def create_tasks(
+    body: TaskSchema,
+    db: Session = Depends(get_db),
+    user: UserModel = Depends(is_authenticated),
+):
     return controller.create_task(body, db)
 
 
@@ -20,7 +26,9 @@ def create_tasks(body: TaskSchema, db: Session = Depends(get_db)):
     response_model=list[TaskResponseSchema],
     status_code=status.HTTP_200_OK,
 )
-def get_all_tasks(db: Session = Depends(get_db)):
+def get_all_tasks(
+    db: Session = Depends(get_db), user: UserModel = Depends(is_authenticated)
+):
     return controller.get_tasks(db)
 
 
@@ -29,7 +37,11 @@ def get_all_tasks(db: Session = Depends(get_db)):
     response_model=TaskResponseSchema,
     status_code=status.HTTP_200_OK,
 )
-def get_task_by_id(task_id: int, db: Session = Depends(get_db)):
+def get_task_by_id(
+    task_id: int,
+    db: Session = Depends(get_db),
+    user: UserModel = Depends(is_authenticated),
+):
     return controller.get_task_by_id(task_id, db)
 
 
@@ -38,12 +50,21 @@ def get_task_by_id(task_id: int, db: Session = Depends(get_db)):
     response_model=TaskResponseSchema,
     status_code=status.HTTP_201_CREATED,
 )
-def update_task_by_id(body: TaskSchema, task_id: int, db: Session = Depends(get_db)):
+def update_task_by_id(
+    body: TaskSchema,
+    task_id: int,
+    db: Session = Depends(get_db),
+    user: UserModel = Depends(is_authenticated),
+):
     return controller.update_task_by_id(body, task_id, db)
 
 
 @task_routes.delete(
     "/delete_task_by_id/{task_id}", status_code=status.HTTP_204_NO_CONTENT
 )
-def delete_task_by_id(task_id: int, db: Session = Depends(get_db)):
+def delete_task_by_id(
+    task_id: int,
+    db: Session = Depends(get_db),
+    user: UserModel = Depends(is_authenticated),
+):
     return controller.delete_task_by_id(task_id, db)
