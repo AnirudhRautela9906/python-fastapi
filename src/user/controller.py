@@ -1,11 +1,19 @@
-from fastapi import HTTPException
+from datetime import datetime, timedelta
+
+import jwt
+from fastapi import HTTPException, Request, status
 from pwdlib import PasswordHash
 from sqlalchemy.orm import Session
 
 from src.user.dtos import UserSchema
 from src.user.model import UserModel
+from src.utils.settings import settings
 
 password_hash = PasswordHash.recommended()
+
+
+def verify_password(plain_password, hashed_password):
+    return password_hash.verify(plain_password, hashed_password)
 
 
 def get_password_hash(password):
@@ -36,3 +44,31 @@ def register(body: UserSchema, db: Session):
     db.refresh(new_user)
 
     return new_user
+
+
+def login(body: UserSchema, db: Session):
+    user = db.query(UserModel).filter(UserModel.username == body.username).first()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Wrong email"
+        )
+
+    if not verify_password(body.password, user.hash_password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Wrong email or password"
+        )
+
+    exp_time = datetime.now() + timedelta(minutes=settings.EXP_TIME)
+    # print(exp_time)
+
+    token = jwt.encode(
+        {"_id": user.id, "username": user.username, "exp": exp_time},
+        settings.SECRET_KEY,
+        settings.ALGORITHM,
+    )
+
+    return {"token": token}
+
+
+def is_authenticated(request: Request):
+    pass
