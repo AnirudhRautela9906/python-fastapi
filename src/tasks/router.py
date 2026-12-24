@@ -68,4 +68,4 @@ def delete_task_by_id(
     db: Session = DB_DEPENDENCY,
     user: UserModel = USER_DEPENDENCY,
 ):
-    return controller.delete_task_by_id(task_id, db)
+    return controller.delete_task_by_id(task_id, db, user)

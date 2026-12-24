@@ -38,7 +38,7 @@ def get_task_by_id(task_id: int, db: Session):
 
 
 def update_task_by_id(body: TaskSchema, task_id: int, db: Session, user: UserModel):
-    task:TaskModel = db.query(TaskModel).get(task_id)
+    task: TaskModel = db.query(TaskModel).get(task_id)
     if not task:
         raise HTTPException(404, detail="Task Id not found")
 
@@ -59,8 +59,10 @@ def update_task_by_id(body: TaskSchema, task_id: int, db: Session, user: UserMod
     return task
 
 
-def delete_task_by_id(task_id: int, db: Session):
-    task = db.query(TaskModel).get(task_id)
+def delete_task_by_id(task_id: int, db: Session, user: UserModel):
+    task: TaskModel = db.query(TaskModel).get(task_id)
+    if task.user_id != user.id:
+        raise HTTPException(401, detail="You are not authorized")
     if not task:
         raise HTTPException(404, detail="Task Id not found")
 
