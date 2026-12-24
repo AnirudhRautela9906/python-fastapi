@@ -9,16 +9,19 @@ from src.utils.helpers import is_authenticated
 
 task_routes = APIRouter(prefix="/tasks")
 
+DB_DEPENDENCY = Depends(get_db)
+USER_DEPENDENCY = Depends(is_authenticated)
+
 
 @task_routes.post(
     "/create", response_model=TaskResponseSchema, status_code=status.HTTP_201_CREATED
 )
 def create_tasks(
     body: TaskSchema,
-    db: Session = Depends(get_db),
-    user: UserModel = Depends(is_authenticated),
+    db: Session = DB_DEPENDENCY,
+    user: UserModel = USER_DEPENDENCY,
 ):
-    return controller.create_task(body, db)
+    return controller.create_task(body, db, user)
 
 
 @task_routes.get(
@@ -26,9 +29,7 @@ def create_tasks(
     response_model=list[TaskResponseSchema],
     status_code=status.HTTP_200_OK,
 )
-def get_all_tasks(
-    db: Session = Depends(get_db), user: UserModel = Depends(is_authenticated)
-):
+def get_all_tasks(db: Session = DB_DEPENDENCY, user: UserModel = USER_DEPENDENCY):
     return controller.get_tasks(db)
 
 
@@ -39,8 +40,8 @@ def get_all_tasks(
 )
 def get_task_by_id(
     task_id: int,
-    db: Session = Depends(get_db),
-    user: UserModel = Depends(is_authenticated),
+    db: Session = DB_DEPENDENCY,
+    user: UserModel = USER_DEPENDENCY,
 ):
     return controller.get_task_by_id(task_id, db)
 
@@ -53,8 +54,8 @@ def get_task_by_id(
 def update_task_by_id(
     body: TaskSchema,
     task_id: int,
-    db: Session = Depends(get_db),
-    user: UserModel = Depends(is_authenticated),
+    db: Session = DB_DEPENDENCY,
+    user: UserModel = USER_DEPENDENCY,
 ):
     return controller.update_task_by_id(body, task_id, db)
 
@@ -64,7 +65,7 @@ def update_task_by_id(
 )
 def delete_task_by_id(
     task_id: int,
-    db: Session = Depends(get_db),
-    user: UserModel = Depends(is_authenticated),
+    db: Session = DB_DEPENDENCY,
+    user: UserModel = USER_DEPENDENCY,
 ):
     return controller.delete_task_by_id(task_id, db)

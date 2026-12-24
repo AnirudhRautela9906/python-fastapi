@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 import jwt
 from fastapi import HTTPException, Request, status
@@ -59,8 +59,8 @@ def login(body: UserSchema, db: Session):
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Wrong email or password"
         )
 
-    exp_time = datetime.now() + timedelta(minutes=settings.EXP_TIME)
-    # print(exp_time)
+    exp_time = datetime.now(UTC) + timedelta(minutes=settings.EXP_TIME)
+    print(exp_time)
 
     token = jwt.encode(
         {"_id": user.id, "username": user.username, "exp": exp_time},
